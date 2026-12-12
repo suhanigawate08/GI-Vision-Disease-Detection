@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}EndoVision AI — Classify Image{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">Image <span class="gradient-text">Classification</span></h1>
+            <p class="section-subtitle">Upload an endoscopy image to get AI-powered classification results</p>
+        </div>
+
+        <div class="predict-layout">
+            <!-- Upload Area -->
+            <div class="upload-section glass-card" id="uploadSection">
+                <form id="predictForm" enctype="multipart/form-data">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-zone-content" id="dropContent">
+                            <div class="drop-icon">📤</div>
+                            <h3>Drag & Drop Image Here</h3>
+                            <p>or click to browse files</p>
+                            <span class="drop-hint">Supports: JPEG, PNG, BMP, TIFF</span>
+                        </div>
+                        <img class="preview-image" id="previewImage" alt="Preview" style="display:none;">
+                        <input type="file" id="fileInput" name="file" accept="image/*" hidden>
+                    </div>
+                    <div class="upload-actions" id="uploadActions" style="display:none;">
+                        <button type="button" class="btn btn-outline" id="clearBtn">Clear</button>
+                        <button type="submit" class="btn btn-primary" id="classifyBtn">
+                            <span class="btn-icon">🔬</span> Classify Image
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Area -->
+            <div class="results-section" id="resultsSection" style="display:none;">
+                <!-- Loading Spinner -->
+                <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing image...</p>
+                </div>
+
+                <!-- Prediction Result -->
+                <div class="result-card glass-card" id="resultCard">
+                    <div class="result-header">
+                        <h2>Classification Result</h2>
+                        <div class="result-badge" id="resultBadge"></div>
+                    </div>
+
+                    <!-- Top prediction -->
+                    <div class="top-prediction" id="topPrediction">
+                        <div class="top-pred-icon" id="topPredIcon"></div>
+                        <div class="top-pred-info">
+                            <h3 id="topPredClass">—</h3>
+                            <div class="confidence-bar-wrapper">
+                                <div class="confidence-bar" id="topConfBar">
+                                    <div class="confidence-fill" id="topConfFill"></div>
+                                </div>
+                                <span class="confidence-value" id="topConfValue">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All predictions -->
+                    <div class="predictions-list" id="predictionsList"></div>
+                </div>
+
+                <!-- Images (Original + GradCAM + Scale) -->
+                <div class="images-row" id="imagesRow"
+                    style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;">
+                    <div class="image-card glass-card" style="flex: 1; min-width: 280px; padding: 20px;">
+                        <h3>Original Image</h3>
+                        <img id="resultOriginal" alt="Original"
+                            style="width:100%; border-radius:var(--radius-md); object-fit:cover; aspect-ratio:1;">
+                    </div>
+
+                    <div class="image-card glass-card" id="gradcamCard"
+                        style="display:none; flex: 1; min-width: 280px; padding: 20px;">
+                        <h3>GradCAM Attention</h3>
+                        <div
+                            style="display: flex; gap: 15px; align-items: stretch; justify-content: center; margin-top: 10px;">
+                            <img id="resultGradcam" alt="GradCAM"
+                                style="width:calc(100% - 60px); max-width: 100%; border-radius:var(--radius-md); object-fit:cover; aspect-ratio:1;">
+
+                            <!-- Scale Bar Beside Image -->
+                            <div
+                                style="display:flex; flex-direction: column; justify-content: center; align-items: center; width: 45px;">
+                                <span
+                                    style="font-size:0.8rem; margin-bottom: 8px; color:var(--text-secondary); font-weight: 600;">Scale</span>
+                                <div style="display:flex; flex: 1; min-height: 200px; justify-content: center;">
+                                    <div
+                                        style="width: 14px; height: 100%; border-radius: 3px; background: linear-gradient(to top, #000080, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000, #800000); box-shadow: inset 0 0 3px rgba(0,0,0,0.5);">
+                                    </div>
+                                    <div
+                                        style="display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; height:100%; margin-left:6px; padding: 0;">
+                                        <div style="display:flex; align-items:center; transform: translateY(-50%);">
+                                            <div
+                                                style="width:4px; height:1.5px; background:var(--text-secondary); margin-right:4px;">
+                                            </div><span
+                                                style="font-size:0.75rem; color:var(--text-secondary); font-weight:600;">1.0</span>
+                                        </div>
+                                        <div style="display:flex; align-items:center; transform: translateY(-50%);">
+                                            <div
+                                                style="width:4px; height:1.5px; background:var(--text-secondary); margin-right:4px;">
+                                            </div><span
+                                                style="font-size:0.75rem; color:var(--text-secondary); font-weight:600;">0.8</span>
+                                        </div>
+                                        <div style="display:flex; align-items:center; transform: translateY(-50%);">
+                                            <div
+                                                style="width:4px; height:1.5px; background:var(--text-secondary); margin-right:4px;">
+                                            </div><span
+                                                style="font-size:0.75rem; color:var(--text-secondary); font-weight:600;">0.6</span>
+                                        </div>
+                                        <div style="display:flex; align-items:center; transform: translateY(-50%);">
+                                            <div
+                                                style="width:4px; height:1.5px; background:var(--text-secondary); margin-right:4px;">
+                                            </div><span
+                                                style="font-size:0.75rem; color:var(--text-secondary); font-weight:600;">0.4</span>
+                                        </div>
+                                        <div style="display:flex; align-items:center; transform: translateY(-50%);">
+                                            <div
+                                                style="width:4px; height:1.5px; background:var(--text-secondary); margin-right:4px;">
+                                            </div><span
+                                                style="font-size:0.75rem; color:var(--text-secondary); font-weight:600;">0.2</span>
+                                        </div>
+                                        <div style="display:flex; align-items:center; transform: translateY(-50%);">
+                                            <div
+                                                style="width:4px; height:1.5px; background:var(--text-secondary); margin-right:4px;">
+                                            </div><span
+                                                style="font-size:0.75rem; color:var(--text-secondary); font-weight:600;">0.0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

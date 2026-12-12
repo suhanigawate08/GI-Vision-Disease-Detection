@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}EndoVision AI — About{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">About <span class="gradient-text">EndoVision AI</span></h1>
+            <p class="section-subtitle">Deep learning pipeline for automated endoscopy image classification</p>
+        </div>
+
+        <!-- Architecture Section -->
+        <div class="about-grid">
+            <div class="about-card glass-card">
+                <div class="about-icon">🧠</div>
+                <h3>Model Architecture</h3>
+                <p>The project supports multiple deep learning architectures that can be swapped via configuration:</p>
+                <ul class="feature-list">
+                    {% for m in models_available %}
+                    <li><span class="feature-dot"></span> {{ m }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="about-note">Currently using <strong>{{ config.model.name | title }}</strong> with {{
+                    config.model.num_classes }} output classes.</p>
+            </div>
+
+            <div class="about-card glass-card">
+                <div class="about-icon">📊</div>
+                <h3>Dataset</h3>
+                <p>The model is trained on a curated endoscopy image dataset with {{ class_names|length }} diagnostic
+                    categories:</p>
+                <div class="class-chips">
+                    {% for name in class_names %}
+                    <span class="chip">{{ class_info[name].icon }} {{ name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="about-card glass-card">
+                <div class="about-icon">⚙️</div>
+                <h3>Training Pipeline</h3>
+                <ul class="feature-list">
+                    <li><span class="feature-dot"></span> Mixed Precision Training (AMP)</li>
+                    <li><span class="feature-dot"></span> Class-weighted Loss with Label Smoothing</li>
+                    <li><span class="feature-dot"></span> Cosine Annealing LR Schedule</li>
+                    <li><span class="feature-dot"></span> Early Stopping & Checkpointing</li>
+                    <li><span class="feature-dot"></span> MLflow Experiment Tracking</li>
+                    <li><span class="feature-dot"></span> DVC Data Version Control</li>
+                </ul>
+            </div>
+
+            <div class="about-card glass-card">
+                <div class="about-icon">🔍</div>
+                <h3>Explainability</h3>
+                <p>The platform provides visual explanations for model decisions:</p>
+                <ul class="feature-list">
+                    <li><span class="feature-dot"></span> <strong>GradCAM</strong> — Highlights regions the model
+                        focuses on</li>
+                    <li><span class="feature-dot"></span> <strong>SHAP</strong> — Feature importance attribution</li>
+                    <li><span class="feature-dot"></span> <strong>Confidence Scores</strong> — Top-k prediction
+                        probabilities</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="tech-section">
+            <h2 class="section-title">Tech <span class="gradient-text">Stack</span></h2>
+            <div class="tech-grid">
+                <div class="tech-item glass-card">
+                    <div class="tech-icon">🐍</div>
+                    <span>Python</span>
+                </div>
+                <div class="tech-item glass-card">
+                    <div class="tech-icon">🔥</div>
+                    <span>PyTorch</span>
+                </div>
+                <div class="tech-item glass-card">
+                    <div class="tech-icon">🌐</div>
+                    <span>Flask</span>
+                </div>
+                <div class="tech-item glass-card">
+                    <div class="tech-icon">📦</div>
+                    <span>timm</span>
+                </div>
+                <div class="tech-item glass-card">
+                    <div class="tech-icon">📈</div>
+                    <span>MLflow</span>
+                </div>
+                <div class="tech-item glass-card">
+                    <div class="tech-icon">🗃️</div>
+                    <span>DVC</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

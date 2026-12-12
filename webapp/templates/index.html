@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}EndoVision AI — Dashboard{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">AI-Powered Diagnostics</div>
+        <h1 class="hero-title">
+            Endoscopy Image
+            <span class="gradient-text">Classification</span>
+        </h1>
+        <p class="hero-subtitle">
+            State-of-the-art deep learning models for automated classification of gastrointestinal endoscopy images
+            across {{ class_names|length }} diagnostic categories.
+        </p>
+        <div class="hero-actions">
+            <a href="/predict" class="btn btn-primary btn-lg">
+                <span class="btn-icon">🔬</span> Start Classifying
+            </a>
+            <a href="/about" class="btn btn-outline btn-lg">Learn More</a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card glass-card">
+                <div class="stat-icon">🧠</div>
+                <div class="stat-value">{{ model_info.name }}</div>
+                <div class="stat-label">Model Architecture</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value">{{ model_info.num_classes }}</div>
+                <div class="stat-label">Diagnostic Classes</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-value">{{ model_info.device }}</div>
+                <div class="stat-label">Compute Device</div>
+            </div>
+            <div class="stat-card glass-card">
+                <div class="stat-icon">📐</div>
+                <div class="stat-value">{{ model_info.image_size }}px</div>
+                <div class="stat-label">Input Resolution</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Classes Section -->
+<section class="section section-dark">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Supported <span class="gradient-text">Diagnostic Classes</span></h2>
+            <p class="section-subtitle">Our model classifies endoscopy images into the following categories</p>
+        </div>
+        <div class="classes-grid">
+            {% for name in class_names %}
+            <div class="class-card glass-card">
+                <div class="class-icon">{{ class_info[name].icon }}</div>
+                <h3 class="class-name">{{ name }}</h3>
+                <p class="class-desc">{{ class_info[name].desc }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section">
+    <div class="container">
+        <div class="cta-card glass-card">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Analyze?</h2>
+                <p class="cta-text">Upload an endoscopy image and get instant AI-powered classification with confidence
+                    scores and GradCAM attention visualization.</p>
+                <a href="/predict" class="btn btn-primary btn-lg">
+                    <span class="btn-icon">🔬</span> Upload Image
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

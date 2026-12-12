@@ -1,0 +1,44 @@
+# DVC Pipeline
+# Run: dvc repro
+
+stages:
+  ingest:
+    cmd: python -m src.data.ingestion
+    deps:
+      - data/
+      - src/data/ingestion.py
+      - configs/config.yaml
+    outs:
+      - data/processed/manifest.csv
+
+  validate:
+    cmd: python -m src.data.validation data
+    deps:
+      - data/
+      - src/data/validation.py
+
+  train:
+    cmd: python -m src.pipelines.training_pipeline
+    deps:
+      - data/processed/
+      - src/training/trainer.py
+      - src/training/callbacks.py
+      - src/models/
+      - configs/config.yaml
+    outs:
+      - checkpoints/best_model.pth
+      - checkpoints/last_model.pth
+    metrics:
+      - results/classification_report.txt:
+          cache: false
+
+  evaluate:
+    cmd: python -c "from src.evaluation.metrics import *; print('Evaluation included in training pipeline')"
+    deps:
+      - checkpoints/best_model.pth
+      - src/evaluation/metrics.py
+    plots:
+      - results/confusion_matrix.png:
+          cache: false
+      - results/roc_curves.png:
+          cache: false

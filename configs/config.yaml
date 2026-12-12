@@ -1,0 +1,99 @@
+# ============================================================
+# Endoscopy DL Project — Central Configuration
+# ============================================================
+
+project:
+  name: endoscopy-dl-project
+  seed: 42
+
+# ------- Data -------
+data:
+  root_dir: DATA              # raw class folders
+  processed_dir: data/processed  # train/val/test splits
+  augmented_dir: data/augmented
+  image_size: 224
+  batch_size: 32
+  num_workers: 4
+  split_ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  # Derived from DATA; Polyps is intentionally excluded.
+  class_names:
+    - Antral Gastritis
+    - Colitis
+    - Erosive Antral Gastritis
+    - esophagitis
+    - Hiatus hernia
+    - Normal
+    - Pangastritis
+    - PGP
+    - Ulcer
+  feature_image_size: 32
+  embedding_cache: data/embeddings_non_polyps.npz
+
+# ------- Augmentation -------
+augmentation:
+  horizontal_flip: true
+  vertical_flip: true
+  random_rotation: 20        # degrees
+  color_jitter:
+    brightness: 0.3
+    contrast: 0.3
+    saturation: 0.3
+    hue: 0.1
+  random_resized_crop:
+    scale: [0.8, 1.0]
+
+# ------- Model -------
+model:
+  name: efficientnet          # cnn | mlp | mobilenet | efficientnet | vit | ensemble
+  num_classes: 9
+  pretrained: true
+  # Ensemble-specific
+  ensemble:
+    models: [mobilenet, efficientnet, vit]
+    weights: [0.2, 0.4, 0.4]
+
+# ------- Training -------
+training:
+  epochs: 1
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  optimizer: adamw            # adam | adamw | sgd
+  scheduler: cosine           # cosine | step | plateau
+  label_smoothing: 0.1
+  use_amp: true               # mixed precision
+  gradient_clip: 1.0
+
+# ------- Callbacks -------
+callbacks:
+  early_stopping:
+    patience: 15
+    min_delta: 0.001
+  checkpoint:
+    save_best: true
+    save_last: true
+    monitor: val_f1
+    dir: checkpoints
+
+# ------- Evaluation -------
+models: [cnn, mlp, mobilenet, efficientnet, vit, ensemble]
+evaluation:
+  metrics: [accuracy, f1, precision, recall, auc]
+  confusion_matrix: true
+  roc_curve: true
+  gradcam:
+    enabled: true
+    num_samples: 5            # per class
+
+# ------- MLflow -------
+mlflow:
+  tracking_uri: mlruns
+  experiment_name: endoscopy-classification
+
+# ------- API -------
+api:
+  host: 0.0.0.0
+  port: 8000
+  model_path: checkpoints/best_model.pth

@@ -1,0 +1,114 @@
+# Endoscopy DL Project
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Data (large files managed by DVC) ──
+data/processed/
+data/augmented/
+*.dvc/cache
+
+# ── Training outputs ──
+checkpoints/
+results/
+mlruns/
+
+# ── IDE ──
+.vscode/
+.idea/
+*.swp
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+
+# ── Misc ──
+*.log
+count_files.py
+# Virtual environment
+.venv/
+venv/
+
+# Dataset - private/large files
+DATA/
+data/
+
+# Python cache
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# DVC cache
+.dvc/cache/
+
+# Model checkpoints
+checkpoints/
+
+# Training outputs
+results/
+mlruns/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Temporary files
+*.log
+*.tmp
+# =========================
+# PRIVATE DATASET
+# =========================
+/DATA/
+/data/
+
+# =========================
+# MODEL CHECKPOINTS
+# =========================
+/checkpoints/
+*.pth
+*.pt
+*.h5
+*.keras
+*.onnx
+
+# =========================
+# PYTHON ENVIRONMENT
+# =========================
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# =========================
+# DVC CACHE
+# =========================
+.dvc/cache/
+
+# =========================
+# TRAINING OUTPUTS
+# =========================
+/results/
+/mlruns/
+
+# =========================
+# SECRETS
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# TEMPORARY FILES
+# =========================
+*.log
+*.tmp
+# Allow Python source code inside src/data
+!/src/data/
+!/src/data/*.py
